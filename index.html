@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>QueryAI — Data workspace</title>
+<style>
+:root {color-scheme:light; --ink:#192446; --blue:#304bc3; --muted:#52607d; --line:#c7d0e4; --paper:#f6f7fb; font:16px/1.5 "Inter","Segoe UI",sans-serif; color:var(--ink); background:var(--paper)}
+* {box-sizing:border-box}
+body {margin:0}
+header {border-bottom:1px solid var(--line); background:white}
+.wrap {max-width:1210px; margin:auto; padding:0 clamp(18px,4vw,60px)}
+.brand {display:flex;align-items:center;gap:10px;min-height:66px;font-size:23px;font-weight:750;letter-spacing:-1px}
+.logo {display:grid;grid-template-columns:repeat(3,5px);gap:3px;align-items:end;background:var(--blue);padding:7px;border-radius:7px;height:32px}
+.logo i {background:white;height:8px}.logo i:nth-child(2){height:13px}.logo i:last-child{height:18px}
+main.wrap {margin-top:clamp(24px,4vw,55px);margin-bottom:50px}
+h1,h2,h3 {line-height:1.12;text-wrap:balance;margin:0}
+h1 {font-size:clamp(32px,4vw,52px);letter-spacing:-.055em;font-weight:640;margin-bottom:24px}
+h2 {font-size:23px;letter-spacing:-.035em} h3 {font-size:16px}
+.workspace {display:grid;grid-template-columns:minmax(255px,.8fr) minmax(0,1.65fr);border:1px solid var(--line);border-radius:16px;background:white}
+.source {background:#e9eefc;border-radius:15px 0 0 15px;padding:clamp(18px,2.5vw,32px);min-width:0}
+.sheet {border-left:3px solid var(--blue);padding-left:12px;margin:24px 0}
+#dataset {display:block;font-size:18px;overflow-wrap:anywhere}
+#metadata,.hint,.status {color:var(--muted);font-size:14px}
+.source-actions,.form-tools,#chips {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+button,input,select {font:inherit}
+button,.upload,select {border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:8px 12px;cursor:pointer;touch-action:manipulation}
+.upload {position:relative;display:inline-block;overflow:hidden;background:var(--ink);border-color:var(--ink);color:white;font-weight:600}
+.upload input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+:focus-visible,.upload:has(input:focus-visible) {outline:3px solid #994900;outline-offset:3px}
+.skip {position:absolute;top:8px;left:12px;transform:translateY(-160%);background:white;padding:8px;z-index:1}
+.skip:focus {transform:none}
+button:active,.upload:active {transform:translateY(1px)}
+@media(hover:hover){button:hover,summary:hover {background:#e4eafb}.upload:hover,#ask:hover {background:#23378d}}
+.source details {margin-top:24px}
+summary {cursor:pointer;padding:8px 2px;font-weight:600}
+.scroll {max-width:100%;overflow:auto}
+table {width:100%;border-collapse:collapse;font-size:14px;background:white}
+td,th {padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th {background:#f0f3fa;font-weight:650}
+.console {min-width:0;padding:clamp(18px,3.5vw,46px)}
+#form label[for=question] {display:block;font-weight:650;font-size:clamp(23px,3vw,34px);letter-spacing:-.045em;margin-bottom:12px}
+#question {display:block;border:1px solid #8190b0;border-radius:8px;padding:13px;width:100%;min-width:0;color:var(--ink)}
+.form-tools {justify-content:space-between;margin:12px 0 20px}
+select {max-width:100%;font-size:14px}
+#ask {background:var(--blue);color:white;border-color:transparent;font-weight:650}
+#ask:disabled {opacity:.65;cursor:wait}
+#chips {gap:6px}
+#chips button {font-size:13px;padding:6px 10px;border-radius:16px}
+.status {margin:10px 0;overflow-wrap:anywhere}.status:empty {margin:0}
+#answer {margin-top:30px;padding-top:24px;border-top:2px solid var(--ink);overflow-wrap:anywhere}
+#resultTitle {font-size:clamp(23px,3vw,34px);margin-bottom:16px}
+#chart div {display:grid;grid-template-columns:minmax(65px,1fr) 2fr auto;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+meter {width:100%;accent-color:var(--blue)}
+meter::-webkit-meter-optimum-value {background:var(--blue)}
+#results {margin:16px 0}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#eff2fa;padding:14px;border-radius:7px}
+@media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.source{border-radius:15px 15px 0 0}.sheet{margin:14px 0}.source details{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){button:active,.upload:active{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#question">Skip to question</a>
+<header><div class="wrap brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span translate="no">QueryAI</span></div></header>
+<main class="wrap">
+<h1>Data workspace</h1>
+<div class="workspace">
+<section class="source" aria-labelledby="source-heading">
+<h2 id="source-heading">Source data</h2>
+<div class="sheet"><strong id="dataset">Sample sales</strong><span id="metadata"></span></div>
+<div class="source-actions">
+<label class="upload">Import CSV<input id="file" type="file" name="dataset" accept=".csv,text/csv" aria-label="Import CSV" aria-describedby="file-hint"></label>
+<button id="sample" type="button">Use sample</button>
+</div>
+<p id="file-hint" class="hint">CSV files up to 1&nbsp;MB</p>
+<p id="import-status" class="status" role="status"></p>
+<details><summary>Preview rows</summary><div class="scroll" id="preview" role="region" aria-label="Source data preview" tabindex="0"></div></details>
+</section>
+<section class="console" aria-label="Query and answer">
+<form id="form">
+<label for="question">Ask your data</label>
+<input type="text" id="question" name="question" maxlength="500" autocomplete="off" required placeholder="Which product made the most money?" aria-describedby="status">
+<div class="form-tools"><select id="engine" name="engine" aria-label="Query engine"><option value="builtin">Built-in analytics</option><option value="ollama">Local Ollama</option></select><button type="submit" id="ask">Run query</button></div>
+<div id="chips" aria-label="Suggested questions" role="group"></div></form>
+<p id="status" class="status" role="status"></p>
+<section id="answer" aria-labelledby="resultTitle"><h2 id="resultTitle" tabindex="-1">Answer</h2><p id="empty" class="hint">Run a question to see the answer and its SQL.</p><div id="details" hidden><div id="chart" aria-hidden="true"></div><div id="results" class="scroll" role="region" tabindex="0" aria-label="Query results"></div><details><summary>SQL behind the answer</summary><pre id="sql"></pre></details></div></section>
+</section></div></main>
+<script>
+const el = id => document.getElementById(id);
+let csvText = '', revision = 0;
+let pointerInput = false;
+document.addEventListener('pointerdown', () => { pointerInput = true; });
+document.addEventListener('keydown', () => { pointerInput = false; });
+const numberFormat = new Intl.NumberFormat(undefined, {maximumFractionDigits: 6});
+function table(target, data) {
+  const table = document.createElement('table');
+  for (const [index, row] of [data.columns, ...data.rows].entries()) {
+    const tr = table.insertRow();
+    for (const value of row) {
+      const cell = document.createElement(index ? 'td' : 'th');
+      if (!index) cell.scope = 'col';
+      cell.textContent = typeof value === 'number' ? numberFormat.format(value) : value ?? '—';
+      tr.append(cell);
+    }
+  }
+  el(target).replaceChildren(table);
+}
+async function api(csv, question = '') {
+  const response = await fetch('/query', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({csv, question, engine:el('engine').value})});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+async function loadDataset(getText, name, announce = true) {
+  const request = ++revision;
+  el('ask').disabled = true;
+  el('ask').textContent = 'Run query';
+  el('status').textContent = '';
+  el('import-status').textContent = 'Loading data…';
+  try {
+    const text = await getText(); const data = await api(text);
+    if (request !== revision) return;
+    csvText = text; el('dataset').textContent = name;
+    el('metadata').textContent = data.count + ' rows · ' + data.columns.length + ' columns';
+    table('preview', data);
+    el('details').hidden = true;
+    el('empty').hidden = false;
+    el('resultTitle').textContent = 'Answer';
+    el('question').value = '';
+    el('import-status').textContent = announce ? name + ' is ready.' : '';
+    const entries = Object.entries(data.schema);
+    const metric = entries.find(([,type]) => type === 'REAL')?.[0];
+    const group = entries.find(([key,type]) => type === 'TEXT' && key === 'product')?.[0] ?? entries.find(([,type]) => type === 'TEXT')?.[0];
+    const prompts = ['How many rows are there?'];
+    if (metric) prompts.push('What is the total ' + metric + '?');
+    if (metric && group) prompts.push('Show total ' + metric + ' by ' + group);
+    el('chips').replaceChildren();
+    for (const prompt of prompts) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = prompt;
+      button.onclick = () => {el('question').value = prompt; el('form').requestSubmit()}; el('chips').append(button);
+    }
+  } catch (error) {
+    if (request === revision) el('import-status').textContent = error.message;
+  } finally {
+    if (request === revision) el('ask').disabled = !csvText;
+  }
+}
+function loadSample(announce = true) {
+  return loadDataset(async () => {
+    const response = await fetch('/sample.csv');
+    if (!response.ok) throw new Error('Sample unavailable. Import a CSV to start.');
+    return response.text();
+  }, 'Sample sales', announce);
+}
+el('sample').onclick = () => loadSample();
+el('file').onchange = event => {
+  const file = event.target.files[0]; if (!file) return;
+  event.target.value = '';
+  if (file.size > 1000000) {el('import-status').textContent = 'Choose a CSV under 1 MB.'; return;}
+  loadDataset(() => file.text(), file.name);
+};
+el('form').onsubmit = async event => {
+  event.preventDefault(); if (!csvText || el('ask').disabled) return;
+  const request = ++revision;
+  const showMotion = pointerInput && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const animation of el('details').getAnimations()) animation.cancel();
+  const startingFocus = document.activeElement;
+  el('ask').textContent = 'Running…';
+  el('ask').disabled = true;
+  el('status').textContent = 'Running query…';
+  el('details').hidden = true;
+  el('empty').hidden = true;
+  el('resultTitle').textContent = 'Answer';
+  try {
+    const data = await api(csvText, el('question').value); if (request !== revision) return;
+    table('results', data); el('sql').textContent = data.sql; el('chart').replaceChildren();
+    if (data.columns.length === 2 && data.rows.length > 1 && data.rows.every(r => typeof r[0] === 'string' && typeof r[1] === 'number' && r[1] >= 0)) {
+      const max = Math.max(1, ...data.rows.map(r => r[1]));
+      for (const [name,value] of data.rows.slice(0,10)) {
+        const row = document.createElement('div'), bar = document.createElement('meter');
+        bar.max = max; bar.value = value; bar.setAttribute('aria-label',name); row.append(name, bar, numberFormat.format(value)); el('chart').append(row);
+      }
+    }
+    const first = data.rows[0];
+    let title = data.truncated ? 'First 100 results' : data.rows.length + ' results';
+    if (!first) title = 'No matching rows';
+    if (data.rows.length === 1) {
+      title = first.map(value => typeof value === 'number' ? numberFormat.format(value) : value ?? '—').join(' · ');
+    }
+    el('resultTitle').textContent = title;
+    el('details').hidden = false;
+    el('status').textContent = '';
+    if (document.activeElement === startingFocus || document.activeElement === document.body) {
+      el('resultTitle').focus();
+    } else {
+      el('status').textContent = 'Answer ready.';
+    }
+    if (showMotion) {
+      el('details').animate([{opacity: 0, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}],
+        {duration: 160, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    }
+  } catch (error) {
+    if (request === revision) {
+      el('status').textContent = error.message;
+      if (document.activeElement === startingFocus || document.activeElement === document.body) el('question').focus();
+    }
+  } finally {
+    if (request === revision) {
+      el('ask').disabled = false;
+      el('ask').textContent = 'Run query';
+    }
+  }
+};
+loadSample(false);
+</script></body></html>
+
